@@ -313,7 +313,7 @@ const IC={
  copy:'<svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>'};
 
 function fresh(){const m=[];for(let i=0;i<9;i++){const p=PAIRS[i%3];m.push({manche:Math.floor(i/3)+1,h:p[0],a:p[1],goals:[],el:0,run:null,st:'todo',bp:false})}
- return{v:1,start:'19:00',dur:12,rot:1,fun:true,teams:{A:{name:DEF.A,pl:[]},B:{name:DEF.B,pl:[]},C:{name:DEF.C,pl:[]}},m,cur:0,view:'live',log:[]}}
+ return{v:1,date:'2026-12-18',start:'19:00',dur:12,rot:1,fun:true,teams:{A:{name:DEF.A,pl:[]},B:{name:DEF.B,pl:[]},C:{name:DEF.C,pl:[]}},m,cur:0,view:'live',log:[]}}
 function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v===1&&r.m&&r.m.length===9)return r}catch(e){}return fresh()}
 let S=load();
 const LKEY='acg-local';let LOC={};try{LOC=JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){}
@@ -491,7 +491,7 @@ function hideRot(){rotEnd=0;$('#rot').classList.remove('on')}
 /* ---------- MATCHS ---------- */
 function renderPlan(){
  const done=S.m.filter(m=>m.st==='done').length,goals=S.m.reduce((a,m)=>a+m.goals.reduce((x,g)=>x+g.pts,0),0),[st]=slot(0),[,en]=slot(8);
- let h=`<div class="ph"><div><h2>Matchs</h2><small>${st} – ${en} · ${S.dur} min par match · ${S.rot} min de rotation</small></div></div>
+ let h=`<div class="ph"><div><h2>Matchs</h2><small>${DAY()} · ${st} – ${en} · ${S.dur} min par match · ${S.rot} min de rotation</small></div></div>
  <div class="chipbar"><div><b>${done}/9</b><span>Joués</span></div><div><b>${goals}</b><span>Buts</span></div><div><b>${6*S.dur} min</b><span>Jeu par équipe</span></div></div><div class="pg3">`;
  for(let mc=1;mc<=3;mc++){const r=RULES[mc];
   h+=`<div class="card"><div class="ch"><h3>Manche ${mc}</h3>${S.fun?`<span class="mute" style="font-size:12.5px">${r.n}</span>`:''}</div>${[0,1,2].map(j=>mrow((mc-1)*3+j)).join('')}</div>`}
@@ -517,18 +517,20 @@ function renderTeam(){
  let h=`<div class="ph"><div><h2>Équipes</h2><small>Photos, noms, joueurs (facultatif) et réglages</small></div></div><div class="tg">`+['A','B','C'].map(t=>{const T=S.teams[t];return `<div class="card tc"><div class="hdr"><span>Équipe ${t}</span></div><div class="photo"><div class="pv">${crest(t,T.img?72:60)}</div><div class="acts"><label class="btn" for="ph${t}"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${T.img?'Changer la photo':'Ajouter une photo'}</label><input type="file" accept="image/*" id="ph${t}" data-photo="${t}">${T.img?`<button class="btn warn" data-rmimg="${t}">Retirer</button>`:''}</div></div><input class="field" id="n${t}" data-name="${t}" value="${esc(T.name)}" ${isViewer()?'readonly':''} maxlength="24" aria-label="Nom de l'équipe ${t}">
  <div class="pls">${T.pl.map((p,k)=>`<span class="pl">${esc(p)}<button data-rm="${t}|${k}" aria-label="Retirer">×</button></span>`).join('')||'<span class="mute" style="font-size:13px">Aucun joueur</span>'}</div>
  <form class="addrow" data-add="${t}"><input class="field" id="p${t}" placeholder="Ajouter un joueur" maxlength="20" autocomplete="off"><button type="submit" aria-label="Ajouter">+</button></form></div>`}).join('')+'</div>';
- h+=`<div class="card set"><div class="g"><div><label class="l" for="sStart">Début</label><input class="field" type="time" id="sStart" value="${S.start}"></div><div><label class="l" for="sDur">Match (min)</label><input class="field" type="number" inputmode="numeric" min="1" max="60" id="sDur" value="${S.dur}"></div><div><label class="l" for="sRot">Rotation (min)</label><input class="field" type="number" inputmode="numeric" min="0" max="15" id="sRot" value="${S.rot}"></div></div>
+ h+=`<div class="card set"><div><label class="l" for="sDate">Date du tournoi</label><input class="field" type="date" id="sDate" value="${S.date||'2026-12-18'}"></div><div class="g"><div><label class="l" for="sStart">Début</label><input class="field" type="time" id="sStart" value="${S.start}"></div><div><label class="l" for="sDur">Match (min)</label><input class="field" type="number" inputmode="numeric" min="1" max="60" id="sDur" value="${S.dur}"></div><div><label class="l" for="sRot">Rotation (min)</label><input class="field" type="number" inputmode="numeric" min="0" max="15" id="sRot" value="${S.rot}"></div></div>
  <label class="tog2"><span>Règles bonus<small>Manche 2 : 5 passes = but x2 · Manche 3 : x2 dans les 2 dernières minutes</small></span><input type="checkbox" class="sw" id="sFun" ${S.fun?'checked':''}></label>
  <button class="btn warn" data-act="wipe">${IC.rst} Nouveau tournoi (tous les scores à zéro)</button>
  <p class="hint">Les données restent enregistrées sur cet appareil. Sur téléphone, ajoute l'appli à l'écran d'accueil pour l'ouvrir en plein écran ; l'écran reste allumé pendant les matchs.</p></div>`;
  $('#v-team').innerHTML=h;
+ $('#sDate').onchange=e=>{if(!e.target.value)return;S.date=e.target.value;save('Date du tournoi : '+DAY(),'i');upSub()};
  $('#sStart').onchange=e=>{S.start=e.target.value||'19:00';save('Heure de début : '+S.start,'i');upSub()};
  $('#sDur').onchange=e=>{S.dur=Math.max(1,Math.min(60,+e.target.value||12));e.target.value=S.dur;save('Durée des matchs : '+S.dur+' min','i');upSub()};
  $('#sRot').onchange=e=>{S.rot=Math.max(0,Math.min(15,+e.target.value||0));e.target.value=S.rot;save('Rotation : '+S.rot+' min','i');upSub()};
  $('#sFun').onchange=e=>{S.fun=e.target.checked;save('Règles bonus '+(S.fun?'activées':'désactivées'),'i')};
 }
 /* ---------- navigation ---------- */
-function upSub(){const[a]=slot(0),[,b]=slot(8);$('#sub').textContent=`Foot en salle · ${a} – ${b}`}
+const DAY=()=>{try{const d=new Date((S.date||'2026-12-18')+'T12:00:00');return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}catch(e){return''}};
+function upSub(){const[a]=slot(0),[,b]=slot(8),d=DAY();$('#sub').textContent=`${d?d.charAt(0).toUpperCase()+d.slice(1)+' · ':''}${a} – ${b}`}
 function setView(v){S.view=v;store();render();scrollTo(0,0)}
 function render(){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+S.view));
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
