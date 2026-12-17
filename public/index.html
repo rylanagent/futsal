@@ -92,6 +92,13 @@ main{max-width:1200px;margin:0 auto;padding:12px 12px calc(80px + env(safe-area-
 .res .clock{font-size:20px;font-weight:800;color:var(--live);font-variant-numeric:tabular-nums}
 .res .clock.paused{color:var(--mute)}
 .hot .clock{color:#ff4d4f}
+.subc{display:none;align-items:center;justify-content:center;gap:6px;margin:8px auto 0;font-size:12.5px;font-weight:700;color:#cfcfd4;background:var(--s2);padding:5px 10px;border-radius:99px;width:max-content;font-variant-numeric:tabular-nums}
+.subc.on{display:flex}.subc svg{width:14px;height:14px}
+.subc.soon{background:#f59e0b;color:#111;animation:blink .8s infinite}
+#subflash{position:fixed;inset:0;z-index:35;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:rgba(245,158,11,.94);color:#111;text-align:center;padding:24px}
+#subflash.on{display:flex}
+#subflash b{font-size:44px;font-weight:800;line-height:1}
+#subflash span{font-size:16px;font-weight:600}
 .x2{display:none;margin:6px auto 0;font-size:10.5px;font-weight:800;color:#fff;background:#ff4d4f;padding:2px 7px;border-radius:5px;width:max-content}
 .hot .x2{display:block}
 .pbar{height:3px;background:var(--s3);margin:0 16px;border-radius:2px;overflow:hidden}
@@ -291,6 +298,7 @@ body.viewer .del,body.viewer .tc .addrow,body.viewer .pl button,body.viewer .set
 <div id="sheet"></div>
 <div id="rot"></div>
 <div id="toast"></div>
+<div id="subflash"><b>CHANGEMENT</b><span id="subtxt"></span><span style="opacity:.7;font-size:13px">Touche pour fermer</span></div>
 <div id="modal"></div>
 </div>
 
@@ -314,7 +322,7 @@ const IC={
  copy:'<svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>'};
 
 function fresh(){const m=[];for(let i=0;i<9;i++){const p=PAIRS[i%3];m.push({manche:Math.floor(i/3)+1,h:p[0],a:p[1],goals:[],el:0,run:null,st:'todo',bp:false})}
- return{v:1,date:'2026-12-18',start:'19:00',dur:12,rot:1,fun:true,teams:{A:{name:DEF.A,pl:[]},B:{name:DEF.B,pl:[]},C:{name:DEF.C,pl:[]}},m,cur:0,view:'live',log:[]}}
+ return{v:1,date:'2026-12-18',start:'19:00',dur:12,sub:2,rot:1,fun:true,teams:{A:{name:DEF.A,pl:[]},B:{name:DEF.B,pl:[]},C:{name:DEF.C,pl:[]}},m,cur:0,view:'live',log:[]}}
 function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v===1&&r.m&&r.m.length===9)return r}catch(e){}return fresh()}
 let S=load();
 const LKEY='acg-local';let LOC={};try{LOC=JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){}
@@ -430,7 +438,7 @@ function statusHTML(m,i){
 function renderLive(){
  const i=S.cur,m=S.m[i],r=RULES[m.manche],dn=m.st==='done';
  let H=`<div class="card mh" id="cw"><div class="comp"><img src="${CREST}" alt=""><span class="t">Foot en salle · Manche ${m.manche} · Match ${i+1}/9</span><button class="arw" data-go="-1" ${i===0?'disabled':''} aria-label="Match précédent">${IC.l}</button><button class="arw" data-go="1" ${i===8?'disabled':''} aria-label="Match suivant">${IC.r}</button></div>
- <div class="score"><div class="team">${crest(m.h,52)}<b>${TN(m.h)}</b></div><div class="res"><div class="n">${score(m,m.h)}<span>-</span>${score(m,m.a)}</div>${statusHTML(m,i)}<div class="x2">BUTS x2</div></div><div class="team">${crest(m.a,52)}<b>${TN(m.a)}</b></div></div>
+ <div class="score"><div class="team">${crest(m.h,52)}<b>${TN(m.h)}</b></div><div class="res"><div class="n">${score(m,m.h)}<span>-</span>${score(m,m.a)}</div>${statusHTML(m,i)}<div class="x2">BUTS x2</div><div class="subc" id="subc"></div></div><div class="team">${crest(m.a,52)}<b>${TN(m.a)}</b></div></div>
  ${dn?'':'<div class="pbar"><i id="bar"></i></div>'}${S.fun?`<div class="rule">${r.n} · ${r.d}</div>`:''}
  <div class="tabs">${[['ev','Événements'],['hi','Historique'],['rk','Classement'],['mt','Matchs']].map(([k,l])=>`<button class="${TAB===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div></div>`;
  let C='';
@@ -454,6 +462,9 @@ function paintClock(){
  if(m.st==='live'||m.st==='todo'){c.textContent=fmt(remain(m));c.classList.toggle('paused',!m.run)}
  const b=$('#bar');if(b)b.style.width=(elapsed(m)/D()*100)+'%';
  $('#cw').classList.toggle('hot',isMoney(m)&&m.st!=='done');
+ const sc=$('#subc');if(sc){const I=(S.sub??2)*60,e=elapsed(m),n=I?I-(e%I):0,tot=I?Math.ceil(D()/I)-1:0,k=I?Math.floor(e/I)+1:0;
+  const on=I>0&&m.st!=='done'&&m.st!=='ended'&&n<remain(m)-0.5;sc.classList.toggle('on',on);sc.classList.toggle('soon',on&&m.run&&n<=10);
+  if(on)sc.innerHTML=`<svg class="i" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>Changement ${k}/${tot} dans ${fmt(n)}`}
 }
 const nextIdx=i=>{for(let k=i+1;k<9;k++)if(S.m[k].st!=='done')return k;for(let k=0;k<i;k++)if(S.m[k].st!=='done')return k;return -1};
 function play(){const m=S.m[S.cur];audio();
@@ -524,6 +535,7 @@ function renderTeam(){
  <div class="pls">${T.pl.map((p,k)=>`<span class="pl">${esc(p)}<button data-rm="${t}|${k}" aria-label="Retirer">×</button></span>`).join('')||'<span class="mute" style="font-size:13px">Aucun joueur</span>'}</div>
  <form class="addrow" data-add="${t}"><input class="field" id="p${t}" placeholder="Ajouter un joueur" maxlength="20" autocomplete="off"><button type="submit" aria-label="Ajouter">+</button></form></div>`}).join('')+'</div>';
  h+=`<div class="card set"><div><label class="l" for="sDate">Date du tournoi</label><input class="field" type="date" id="sDate" value="${S.date||'2026-12-18'}"></div><div class="g"><div><label class="l" for="sStart">Début</label><input class="field" type="time" id="sStart" value="${S.start}"></div><div><label class="l" for="sDur">Match (min)</label><input class="field" type="number" inputmode="numeric" min="1" max="60" id="sDur" value="${S.dur}"></div><div><label class="l" for="sRot">Rotation (min)</label><input class="field" type="number" inputmode="numeric" min="0" max="15" id="sRot" value="${S.rot}"></div></div>
+ <div><label class="l" for="sSub">Changement de joueur toutes les (min) · 0 = désactivé</label><input class="field" type="number" inputmode="decimal" min="0" max="12" step="0.5" id="sSub" value="${S.sub??2}"></div>
  <label class="tog2"><span>Règles bonus<small>Manche 2 : 5 passes = but x2 · Manche 3 : x2 dans les 2 dernières minutes</small></span><input type="checkbox" class="sw" id="sFun" ${S.fun?'checked':''}></label>
  <button class="btn warn" data-act="wipe">${IC.rst} Nouveau tournoi (tous les scores à zéro)</button>
  <p class="hint">Les données restent enregistrées sur cet appareil. Sur téléphone, ajoute l'appli à l'écran d'accueil pour l'ouvrir en plein écran ; l'écran reste allumé pendant les matchs.</p></div>`;
@@ -531,6 +543,7 @@ function renderTeam(){
  $('#sDate').onchange=e=>{if(!e.target.value)return;S.date=e.target.value;save('Date du tournoi : '+DAY(),'i');upSub()};
  $('#sStart').onchange=e=>{S.start=e.target.value||'19:00';save('Heure de début : '+S.start,'i');upSub()};
  $('#sDur').onchange=e=>{S.dur=Math.max(1,Math.min(60,+e.target.value||12));e.target.value=S.dur;save('Durée des matchs : '+S.dur+' min','i');upSub()};
+ $('#sSub').onchange=e=>{S.sub=Math.max(0,Math.min(12,+e.target.value||0));e.target.value=S.sub;save(S.sub?'Changement de joueur toutes les '+S.sub+' min':'Changements de joueur désactivés','i')};
  $('#sRot').onchange=e=>{S.rot=Math.max(0,Math.min(15,+e.target.value||0));e.target.value=S.rot;save('Rotation : '+S.rot+' min','i');upSub()};
  $('#sFun').onchange=e=>{S.fun=e.target.checked;save('Règles bonus '+(S.fun?'activées':'désactivées'),'i')};
 }
@@ -583,10 +596,17 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||$
  if(e.code==='Space'&&!isViewer()&&(m.st==='todo'||m.st==='live')){e.preventDefault();play()}
  else if(e.key==='ArrowLeft'&&S.cur>0){S.cur--;save();renderLive()}else if(e.key==='ArrowRight'&&S.cur<8){S.cur++;save();renderLive()}});
 
+const SUBK={};let subT=null;
+document.addEventListener('click',e=>{if(e.target.closest('#subflash'))$('#subflash').classList.remove('on')});
+function subAlert(m,k){const tot=Math.ceil(D()/((S.sub??2)*60))-1;beep(2);setTimeout(()=>beep(2),700);vib([300,120,300]);
+ $('#subtxt').textContent=`${k}/${tot} · ${S.teams[m.h].name} et ${S.teams[m.a].name} : un joueur sort, un joueur entre`;
+ $('#subflash').classList.add('on');clearTimeout(subT);subT=setTimeout(()=>$('#subflash').classList.remove('on'),5000)}
 setInterval(()=>{
  const d=new Date();$('#now').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
  let re=false;
- S.m.forEach(m=>{if(!m.run||isViewer())return;
+ S.m.forEach((m,i)=>{if(!m.run)return;
+  const I=(S.sub??2)*60;if(I){const e=elapsed(m),k=Math.floor(e/I);if(SUBK[i]===undefined)SUBK[i]=k;else if(k>SUBK[i]){SUBK[i]=k;if(remain(m)>1)subAlert(m,k)}}
+  if(isViewer())return;
   if(S.fun&&m.manche===3&&remain(m)<=120&&!m.bp){m.bp=true;beep(3);vib([100,80,100]);toast('Money time : buts x2');save('Money time : buts x2 · '+MN(m),'c')}
   if(remain(m)<=0){stopMatch(m);buzzer();vib([400,150,400,150,400]);save(`Temps écoulé · ${MN(m)} ${SC(m)}`,'c');re=true}});
  if(re&&S.view==='live')renderLive();else if(S.view==='live')paintClock();
