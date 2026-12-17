@@ -541,7 +541,7 @@ function renderTeam(){
  <div><label class="l" for="sSub">Changement de joueur toutes les (min) · 0 = désactivé</label><input class="field" type="number" inputmode="decimal" min="0" max="12" step="0.5" id="sSub" value="${S.sub??2}"></div>
  <label class="tog2"><span>Règles bonus<small>Manche 2 : 5 passes = but x2 · Manche 3 : x2 dans les 2 dernières minutes</small></span><input type="checkbox" class="sw" id="sFun" ${S.fun?'checked':''}></label>
  <button class="btn warn" data-act="wipe">${IC.rst} Nouveau tournoi (tous les scores à zéro)</button>
- <p class="hint">Les données restent enregistrées sur cet appareil. Sur téléphone, ajoute l'appli à l'écran d'accueil pour l'ouvrir en plein écran ; l'écran reste allumé pendant les matchs.</p></div>`;
+ <p class="hint">${SY.on?'Tout est enregistré en ligne et partagé avec tous ceux qui ont le lien.':'Les données restent enregistrées sur cet appareil.'} Sur téléphone, ajoute l'appli à l'écran d'accueil pour l'ouvrir en plein écran ; l'écran reste allumé pendant les matchs.</p></div>`;
  $('#v-team').innerHTML=h;
  $('#sDate').onchange=e=>{if(!e.target.value)return;S.date=e.target.value;save('Date du tournoi : '+DAY(),'i');upSub()};
  $('#sStart').onchange=e=>{S.start=e.target.value||'19:00';save('Heure de début : '+S.start,'i');upSub()};
