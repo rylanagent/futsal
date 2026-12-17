@@ -375,7 +375,7 @@ async function boot(){
  if(!/^https?:$/.test(location.protocol)){applyRole();return}
  try{const t0=Date.now(),r=await fetch(API,{cache:'no-store'}),ct=r.headers.get('content-type')||'';if(!r.ok||!ct.includes('json'))throw 0;const j=await r.json();
   SY.on=true;SY.skew=j.now-(t0+Date.now())/2;SY.first=false;
-  if(j.state){SY.v=j.v;applyRemote(j.state)}else push();
+  if(j.state){SY.v=j.v;applyRemote(j.state);const lim=Date.UTC(2026,11,17,19,0);let fx=0;(S.log||[]).forEach(l=>{if(l.by==='Claude'&&l.t<lim){l.by='Rylan';fx++}});if(fx){store();push()}}else push();
   applyRole();render();setInterval(poll,2000);if(!LOC.name)setTimeout(openRole,600)}
  catch(e){SY.on=false;applyRole()}}
 const LC={g:'var(--live)',r:'#ff4d4f',c:'#8b8b94',v:'#ffffff',i:'#2f7bf5'};
