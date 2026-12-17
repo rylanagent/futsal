@@ -32,15 +32,18 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 .hd h1{font-size:18px;line-height:1.1;font-weight:800}
 .hd small{display:block;color:var(--mute);font-size:12px;font-weight:500}
 #now{margin-left:auto;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:#141416;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 8px;font-size:11px;font-weight:600;color:#7d7d84}
-nav button svg{width:22px;height:22px}
+nav{order:9;flex:0 0 100%;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;padding:4px;background:#141416;border:1px solid var(--line);border-radius:12px}
+.hd{flex-wrap:wrap}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;font-size:11px;font-weight:600;color:#7d7d84;border-radius:9px}
+nav button.on{background:var(--s2)}
+nav button svg{width:19px;height:19px}
 nav button.on{color:#fff}
-main{max-width:1200px;margin:0 auto;padding:12px 12px calc(80px + env(safe-area-inset-bottom))}
+main{max-width:1200px;margin:0 auto;padding:12px 12px calc(96px + env(safe-area-inset-bottom))}
 .view{display:none}.view.on{display:block}
 @media (min-width:900px){
  .hd{padding:12px 24px}.hd img{width:36px}.hd h1{font-size:20px}
- nav{position:static;display:flex;gap:2px;background:none;border:0;padding:0;margin-left:24px}
+ nav{order:0;flex:none;position:static;display:flex;gap:2px;background:none;border:0;padding:0;margin:0 0 0 24px}
+ .hd{flex-wrap:nowrap}
  nav button{flex-direction:row;gap:8px;padding:9px 14px;font-size:14px;border-radius:99px;color:var(--mute)}
  nav button:hover{color:#fff}
  nav button.on{background:var(--s2);color:#fff}
@@ -286,7 +289,7 @@ body.viewer .del,body.viewer .tc .addrow,body.viewer .pl button,body.viewer .set
 #rot .nx{display:flex;align-items:center;gap:14px;margin:18px 0 6px;font-size:17px;font-weight:700}
 #rot p{color:var(--mute);margin:0 0 24px}
 #rot .btn{min-width:240px}
-#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,10px);opacity:0;z-index:40;background:#fff;color:#000;font-weight:600;font-size:13.5px;padding:10px 16px;border-radius:99px;transition:.2s;pointer-events:none;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,10px);opacity:0;z-index:40;background:#fff;color:#000;font-weight:600;font-size:13.5px;padding:10px 16px;border-radius:99px;transition:.2s;pointer-events:none;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media (min-width:900px){#toast{bottom:28px}}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:24px}
@@ -519,7 +522,7 @@ function renderRank(){const R=table(true),all=S.m.every(m=>m.st==='done'),sc=sco
  let h=`<div class="ph"><div><h2>Classement</h2><small>${all?'Classement final':done+'/9 matchs joués'}${live?' · match en cours inclus':''}</small></div>${live?'<span class="live" style="font-weight:700;font-size:13px"><span class="dotl"></span>En direct</span>':''}</div>
  <div class="two"><div class="lcol"><div class="card" style="padding-top:8px"><div style="overflow-x:auto">${standings(true)}</div><div class="legend"><span><i></i>${all?'Vainqueur':'En tête'}</span><span>V victoire 3 pts · N nul 1 pt · D défaite</span><span>Départage : différence de buts, puis buts marqués</span></div></div>
  <div class="card"><div class="ch"><h3>Résultats</h3></div>${S.m.map((_,k)=>mrow(k)).join('')}</div></div>
- <div class="rcol"><div class="card"><div class="ch"><h3>Meilleurs buteurs</h3></div>${sc.length?sc.map((s,k)=>`<div class="ldr"><span class="n">${k+1}</span>${crest(s.t,20)}<span>${esc(s.p)}<small>${TN(s.t)}</small></span><b>${s.n}</b></div>`).join(''):'<div class="empty">Ajoute les joueurs dans l\'onglet Équipes pour suivre les buteurs.</div>'}</div>
+ <div class="rcol"><div class="card"><div class="ch"><h3>Meilleurs buteurs</h3></div>${sc.length?sc.map((s,k)=>`<div class="ldr"><span class="n">${k+1}</span>${crest(s.t,20)}<span>${esc(s.p)}<small>${TN(s.t)}</small></span><b>${s.n}</b></div>`).join(''):'<div class="empty">Les buteurs apparaîtront ici dès qu\'un but aura un nom.</div>'}</div>
  <div class="card"><div class="ch"><h3>Temps de jeu</h3><span class="mute" style="font-size:12.5px">sur ${6*S.dur} min</span></div>${['A','B','C'].map(t=>{const v=R.find(x=>x.t===t).min;return `<div class="trow">${crest(t,20)}<div class="tk"><i style="width:${Math.min(100,v/(6*S.dur)*100)}%;background:${COL[t]}"></i></div><b>${Math.round(v)}′</b></div>`}).join('')}</div>
  <button class="btn" data-act="share">${IC.copy} Copier le récap pour WhatsApp</button></div></div>`;
  $('#v-rank').innerHTML=h}
